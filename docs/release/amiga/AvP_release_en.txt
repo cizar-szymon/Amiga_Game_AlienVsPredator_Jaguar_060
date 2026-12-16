@@ -6,6 +6,12 @@ release number, the Amiga, the settings, the picture on the screen and the state
 game to the author. Without the network: the files in user/bugNNN in the game's drawer
 and the file RAM:AvPJaguar.log by e-mail.
 
+0.10 (16.12.2026)
+-----------------
+- Settings window, Game tab: Difficulty - Normal (as on the Jaguar), Easy (damage done
+  to the enemies times 1.5: what fell after 3 shots falls after 2) or Very easy (times 3).
+  Every weapon, also projectiles and explosions.
+
 0.09 (16.12.2026)
 -----------------
 - First public release: the whole game (marine, Alien, Predator) on the 68060, full

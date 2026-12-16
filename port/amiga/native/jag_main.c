@@ -874,6 +874,38 @@ void avp_exit_c(void) { avp_exit(1); }                     /* library hook: fetc
 static void avp_priv_exit(void) { avp_exit(10 + (int)g_us_priv_exit_reason); }
 
 void avp_objptr_asm(void);
+void avp_easy_asm(void);
+
+/* DIFFICULTY=EASY / VERYEASY (user 16.12.2026: Easy - two shots kill what takes three): the damage every creature
+ * got since its last turn is multiplied by 1.5 / 3, whatever did it (shot, disc, bolt, flames, explosion).
+ * The creature loop of AMP.S (UpdateAMPs, RAM $1551E: move.l d0,a1 ; move.l d7,-(sp) ; move.l a0,-(sp), just
+ * before the creature's handler) calls avp_easy_c with the creature (a0); its energy (amp_energy +$26) is compared
+ * with the energy at its last turn, kept here per creature block (amp_size 48, 300 blocks).  A new creature in a
+ * block (other type, more energy) or a new level starts it again.  Normal: no patch at all. */
+static int g_dmg_mul = 2;                  /* damage x g_dmg_mul / 2: 2 normal, 3 easy, 6 very easy */
+static ULONG g_easy_hits, g_easy_patched;
+static struct { ULONG a; UWORD cr; WORD e; } g_easy[512];
+static UWORD g_easy_level = 0xFFFF;
+void avp_easy_c(ULONG a)
+{
+    UBYTE *p = g_ram + a;
+    UWORD lv = *(UWORD *)(g_ram + 0x2F5AA), cr = *(UWORD *)(p + 12);
+    WORD e = *(WORD *)(p + 0x26);
+    int k = (int)((a / 48) & 511);
+    if (lv != g_easy_level) { memset(g_easy, 0, sizeof g_easy); g_easy_level = lv; }
+    if (g_easy[k].a != a || g_easy[k].cr != cr || e > g_easy[k].e) {
+        g_easy[k].a = a; g_easy[k].cr = cr; g_easy[k].e = e;
+        return;
+    }
+    if (e < g_easy[k].e) {
+        LONG ne = (LONG)g_easy[k].e - ((LONG)g_easy[k].e - e) * g_dmg_mul / 2;
+        if (ne < -32000) ne = -32000;
+        e = (WORD)ne;
+        *(WORD *)(p + 0x26) = e;
+        g_easy_hits++;
+    }
+    g_easy[k].e = e;
+}
 
 
 /* jmp $8000 of the ROM boot (after the inflate): patch the RAM code, then go on */
@@ -906,6 +938,16 @@ static void avp_ram_patch(void)
         }
     }
     if (g_quick >= 0) { memcpy(g_quick_orig, r + 0x877A, sizeof g_quick_orig); g_quick_patched = avp_quick_patch(r, g_quick); }
+    if (g_dmg_mul != 2) {                  /* DIFFICULTY: the creature loop calls avp_easy_asm (see avp_easy_c) */
+        static const UBYTE lp[12] = { 0x22, 0x40, 0x2F, 0x07, 0x2F, 0x08, 0x4A, 0x79, 0x00, 0x02, 0xA6, 0xA8 };
+        static const UBYTE en[8] = { 0x3E, 0x28, 0x00, 0x26, 0x31, 0x47, 0x00, 0x28 };
+        UBYTE *q = r + 0x1551E;
+        if (!memcmp(q, lp, 12) && !memcmp(q + 16, en, 8)) {
+            ULONG t = (ULONG)avp_easy_asm;
+            q[0] = 0x4E; q[1] = 0xB9; q[2] = (UBYTE)(t >> 24); q[3] = (UBYTE)(t >> 16); q[4] = (UBYTE)(t >> 8); q[5] = (UBYTE)t;
+            g_easy_patched = 1;
+        }
+    }
     {   /* QUIT as the last line of the main menu (user 15.12.2026): the menu's lines ($2B760, "a  SELECT CHARACTER" ..
          * "a  CREDITS", the font's style letter first) copied with "a  QUIT" into unused cartridge space ($801000, $FF
          * there), the two places that print them pointed at the copy; the cursor's bottom limit (`cmpi.l #3,Choice`
@@ -1619,6 +1661,9 @@ int main(int argc, char **argv)
         else if (!stricmp(argv[i], "TEXCOLS=OFF")) maze_tex_cols = 0;      /* old way: wall columns read the game's textures */
         else if (!stricmp(argv[i], "FLOOR=FIRST")) maze_floor_defer = 0;   /* old way: floor and ceiling whole, before the walls */
         else if (!stricmp(argv[i], "HUD=MINI")) jhw_hud_mini = 1;
+        else if (!stricmp(argv[i], "DIFFICULTY=EASY")) g_dmg_mul = 3;       /* damage to creatures x1.5 */
+        else if (!stricmp(argv[i], "DIFFICULTY=VERYEASY")) g_dmg_mul = 6;   /* x3 */
+        else if (!stricmp(argv[i], "DIFFICULTY=NORMAL")) g_dmg_mul = 2;
         else if (!stricmp(argv[i], "TRACKER=ON")) g_tracker = 1;
         else if (!stricmp(argv[i], "GODMODE=ON")) g_godmode = 1;   /* own HUD layout; H switches in the game */
         else if (!strnicmp(argv[i], "FPS=", 4)) {     /* game frame rate cap; the game moves per frame, so it also plays faster */
@@ -1695,6 +1740,7 @@ int main(int argc, char **argv)
     if (g_pad_dev && (LowLevelBase = OpenLibrary((STRPTR)"lowlevel.library", 40)))   /* joystick / CD32 pad in port 2 */
         SetJoyPortAttrs(1, SJA_Type, g_pad_dev == 2 ? SJA_TYPE_GAMECTLR : SJA_TYPE_JOYSTK, TAG_DONE);
     nlog("[pad] %s%s\n", g_pad_dev == 2 ? "CD32" : g_pad_dev ? "joystick" : "none", g_pad_dev && !LowLevelBase ? " (no lowlevel.library)" : "");
+    if (g_dmg_mul != 2) nlog("[difficulty] %s: damage to creatures x%s\n", g_dmg_mul == 3 ? "EASY" : "VERYEASY", g_dmg_mul == 3 ? "1.5" : "3");
     if (load_file(romname, g_rom, ROM_SIZE) != (int)ROM_SIZE) { nlog("ROM %s: not 4 MB\n", romname); printf("ROM %s not found or not 4 MB\n", romname); rc = 22; goto out; }
     if (patch_rom(g_rom)) { rc = 23; goto out; }
     g_ram[7] = 4;                                   /* stop object at $0 (InitJagu, patched out) */
@@ -1836,6 +1882,9 @@ int main(int argc, char **argv)
          (unsigned long)(g_render_ticks / 709), (unsigned long)(g_vb_ticks / 709), (unsigned long)(g_blob_cont_ticks / 709),
          (unsigned long)g_blob_conts, (unsigned long)(g_interp_ticks / 709), (unsigned long)g_ticks / 50);
     nlog("[exit] object pointer code patched at %d of 2 places\n", g_objptr_patched);
+    if (g_dmg_mul != 2)
+        nlog("[exit] difficulty: damage x%d/2, creature loop %s, %lu hits made stronger\n", g_dmg_mul,
+             g_easy_patched ? "patched" : "NOT patched (code differs)", g_easy_hits);
     nlog("[exit] pictures straight into VRAM: %s, failures %lu, bitmaps %p %p, %ld bytes per row\n", g_vram ? "on" : "off (VRAM=OFF)", (unsigned long)g_vram_fail, (void *)g_vaddr[0], (void *)g_vaddr[1], (long)g_vbpr);
     nlog("[exit] maze routines in C: %s, %ld calls, %ld blits through the model\n", g_maze_c == 3 ? "DrawCeiling, DrawWalls" : g_maze_c ? "DrawCeiling (MAZE=CEIL)" : "off (MAZE=GPU)", maze_native_calls, maze_native_slow);
     if (g_gpu_c_draws) { int k; for (k = 0; k < GPU_BT_TAB && gpu_bt_tab[k].n; k++)

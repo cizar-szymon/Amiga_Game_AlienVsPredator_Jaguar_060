@@ -365,3 +365,20 @@ _avp_gpu_tramp:
     movem.l (%sp)+,%d0-%d7/%a0-%a6
     move.w  (%sp)+,%ccr
     rts
+
+| --- DIFFICULTY: in place of `move.l d0,a1 ; move.l d7,-(sp) ; move.l a0,-(sp)` of the creature loop (RAM $1551E):
+|     does the same (d7 and a0 under the return address), then avp_easy_c(a0) ---
+    .globl _avp_easy_asm
+    .globl _avp_easy_c
+_avp_easy_asm:
+    movea.l %d0,%a1
+    move.l  (%sp),-(%sp)
+    move.l  %d7,4(%sp)
+    move.l  (%sp),-(%sp)
+    move.l  %a0,4(%sp)
+    movem.l %d0-%d1/%a0-%a1,-(%sp)
+    move.l  %a0,-(%sp)
+    jsr     _avp_easy_c
+    addq.l  #4,%sp
+    movem.l (%sp)+,%d0-%d1/%a0-%a1
+    rts

@@ -5,6 +5,12 @@ Zgłaszanie błędów: F10 (albo Help) w grze otwiera okno zgłoszenia, które w
 numer wydania, opis Amigi, ustawienia, obraz z ekranu i stan gry. Bez sieci: pliki
 z user/bugNNN w szufladzie gry i plik RAM:AvPJaguar.log e-mailem.
 
+0.10 (16.12.2026)
+-----------------
+- Okno ustawień, zakładka Gra: Trudność - Normalna (jak na Jaguarze), Łatwa (obrażenia
+  zadane przeciwnikom razy 1,5: co padało po 3 strzałach, pada po 2) albo Bardzo łatwa
+  (razy 3). Dotyczy każdej broni, także pocisków i wybuchów.
+
 0.09 (16.12.2026)
 -----------------
 - Pierwsze publiczne wydanie: cała gra (marine, Obcy, Predator) na 68060, pełny ekran

@@ -6,6 +6,12 @@ Versionsnummer, Amiga, Einstellungen, das Bild vom Bildschirm und den Spielstand
 Autor sendet. Ohne Netzwerk: die Dateien in user/bugNNN in der Schublade des Spiels und
 die Datei RAM:AvPJaguar.log per E-Mail.
 
+0.10 (16.12.2026)
+-----------------
+- Einstellungsfenster, Reiter Spiel: Schwierigkeit - Normal (wie auf dem Jaguar), Leicht
+  (Schaden an den Gegnern mal 1,5: was nach 3 Schüssen fiel, fällt nach 2) oder Sehr
+  leicht (mal 3). Für jede Waffe, auch Geschosse und Explosionen.
+
 0.09 (16.12.2026)
 -----------------
 - Erste öffentliche Version: das ganze Spiel (Marine, Alien, Predator) auf dem 68060,

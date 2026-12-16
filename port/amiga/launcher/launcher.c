@@ -56,7 +56,7 @@ static const char vers[] __attribute__((used)) = "$VER: AvPJaguar " AVP_VERSION 
 /* ------------------------------------------------------------------ teksty */
 enum { T_TITLE, T_GAME, T_SPEED, T_SOUND, T_CONTROL, T_PORT, T_KEYB, T_PADCOL, T_CHANGE,
        T_PLAY, T_SAVE, T_QUIT, T_DEFAULT, T_PADPIC, T_PRESS, T_PRESSPAD, T_NOGAME, T_NOROM, T_NOPIC,
-       T_NOTE1, T_NOTE2, T_NOTE3, T_NOTE4,
+       T_NOTE1, T_NOTE2, T_NOTE3, T_NOTE4, T_DIFF,
        T_COUNT };
 static const char *txt_pl[T_COUNT] = {
     "Alien vs Predator " AVP_VERSION " - ustawienia", "Gra", "Tempo:", "Dzwiek:",
@@ -70,6 +70,7 @@ static const char *txt_pl[T_COUNT] = {
     "Esc: w grze powrot do menu, w menu wyjscie.",
     "Do gry z klawiatury potrzebna klawiatura USB.",
     "H: zmiana HUD-u (nowy / oryginalny z Jaguara).",
+    "Trudnosc:",
 };
 static const char *txt_en[T_COUNT] = {
     "Alien vs Predator " AVP_VERSION " - settings", "Game", "Speed:", "Sound:",
@@ -83,6 +84,7 @@ static const char *txt_en[T_COUNT] = {
     "Esc: in the game back to the menu, in the menu quit.",
     "Playing with the keyboard needs a USB keyboard.",
     "H: switches the HUD (new / the original Jaguar one).",
+    "Difficulty:",
 };
 static const char **T = txt_en;
 
@@ -107,6 +109,9 @@ static STRPTR spd_pl[] = { "Oryginal (12,5 kl./s)", "Szybciej", "Pelne (bez ogra
 static STRPTR spd_en[] = { "Original (12.5 fps)", "Faster", "Full (no limit)", NULL };
 static STRPTR snd_pl[] = { "Paula", "AHI", "Bez dzwieku", NULL };
 static STRPTR snd_en[] = { "Paula", "AHI", "No sound", NULL };
+/* trudność: obrażenia zadane stworom x1, x1,5, x3 (użytkownik 16.12.2026: Easy 2 strzały zamiast 3) */
+static STRPTR dif_pl[] = { "Normalna", "Latwa (obrazenia x1,5)", "Bardzo latwa (x3)", NULL };
+static STRPTR dif_en[] = { "Normal", "Easy (damage x1.5)", "Very easy (x3)", NULL };
 /* przyciski pada CD32: 0 czerwony, 1 niebieski, 2 zielony, 3 żółty, 4 Play, 5 L, 6 R */
 static const char *padname_pl[7] = { "Czerwony", "Niebieski", "Zielony", "Zolty", "Play", "L (lewy boczny)", "R (prawy boczny)" };
 static const char *padname_en[7] = { "Red", "Blue", "Green", "Yellow", "Play", "L (left shoulder)", "R (right shoulder)" };
@@ -120,7 +125,7 @@ static const UBYTE def_pad[7] = { 0, 1, 2, 3, 5, 6, 4 };
 
 /* ---------------------------------------------------------------- ustawienia */
 static struct {
-    int speed, window, sound, dev;
+    int speed, window, sound, dev, diff;
     UBYTE keys[NA];
     UBYTE pad[7];                                  /* akcje 4..10 */
 } P;
@@ -129,7 +134,7 @@ static struct {
 
 static void prefs_default(void)
 {
-    P.speed = 0; P.window = 0; P.sound = 0; P.dev = D_CD32;
+    P.speed = 0; P.window = 0; P.sound = 0; P.dev = D_CD32; P.diff = 0;
     memcpy(P.keys, def_keys, NA);
     memcpy(P.pad, def_pad, 7);
 }
@@ -145,6 +150,7 @@ static void prefs_load(void)
         *v++ = 0;
         if (0) ;
         else if (!strcmp(line, "SPEED")) P.speed = !strncmp(v, "FULL", 4) ? 2 : !strncmp(v, "FASTER", 6) ? 1 : 0;
+        else if (!strcmp(line, "DIFFICULTY")) P.diff = !strncmp(v, "VERYEASY", 8) ? 2 : !strncmp(v, "EASY", 4) ? 1 : 0;
         else if (!strcmp(line, "SCREEN")) P.window = !strncmp(v, "WINDOW", 6);
         else if (!strcmp(line, "SOUND")) P.sound = !strncmp(v, "AHI", 3) ? 1 : !strncmp(v, "OFF", 3) ? 2 : 0;
         else if (!strcmp(line, "PAD")) P.dev = !strncmp(v, "JOY", 3) ? D_JOY : D_CD32;
@@ -168,6 +174,7 @@ static void pad_str(char *b)
 }
 static const char *speed_opt[3] = { "ORIGINAL", "FASTER", "FULL" };
 static const char *sound_opt[3] = { "PAULA", "AHI", "OFF" };
+static const char *diff_opt[3] = { "NORMAL", "EASY", "VERYEASY" };
 static void prefs_save(void)
 {
     char k[80], pd[32];
@@ -175,6 +182,7 @@ static void prefs_save(void)
     if (!f) return;
     keys_str(k); pad_str(pd);
     fprintf(f, "SPEED=%s\nSCREEN=%s\nSOUND=%s\n", speed_opt[P.speed], P.window ? "WINDOW" : "FULL", sound_opt[P.sound]);
+    fprintf(f, "DIFFICULTY=%s\n", diff_opt[P.diff]);
     fprintf(f, "PAD=%s\nKEYS=%s\nPADBTN=%s\n", dev_opt[P.dev], k, pd);
     fclose(f);
 }
@@ -213,7 +221,7 @@ static const char *keyname(UBYTE c, char *buf)
 static int key_reserved(UBYTE c) { c &= 0x7F; return c == 0x45 || c == 0x25 || c == 0x44; }   /* Esc, H (HUD), Return (Option) */
 
 /* ------------------------------------------------------------------ okno */
-enum { G_SPEED = 2, G_SOUND = 4, G_DEV = 5, G_PLAY = 10, G_SAVE, G_QUIT, G_DEFAULT, G_PADPIC,
+enum { G_SPEED = 2, G_SOUND = 4, G_DEV = 5, G_DIFF = 7, G_PLAY = 10, G_SAVE, G_QUIT, G_DEFAULT, G_PADPIC,
        G_CHGK = 100, G_CHGP = 200, G_VPROP = 900, G_HPROP, G_UP, G_DN, G_LF, G_RT };
 static struct Screen *scr;
 static APTR vi;
@@ -405,11 +413,11 @@ static int build(void)
     /* strona „Gra” */
     bpg = 0;
     int y = ytop;
-    {   /* tempo, dźwięk */
-        const int sl[2] = { T_SPEED, T_SOUND }, gid[2] = { G_SPEED, G_SOUND };
-        STRPTR *lab[2] = { pl ? spd_pl : spd_en, pl ? snd_pl : snd_en };
-        int act[2] = { P.speed, P.sound };
-        for (int i = 0; i < 2; i++) {
+    {   /* trudność, tempo, dźwięk */
+        const int sl[3] = { T_DIFF, T_SPEED, T_SOUND }, gid[3] = { G_DIFF, G_SPEED, G_SOUND };
+        STRPTR *lab[3] = { pl ? dif_pl : dif_en, pl ? spd_pl : spd_en, pl ? snd_pl : snd_en };
+        int act[3] = { P.diff, P.speed, P.sound };
+        for (int i = 0; i < 3; i++) {
             ng.ng_LeftEdge = colk; ng.ng_TopEdge = y; ng.ng_Width = 2 * FW + 6; ng.ng_Height = fh + 6;
             ng.ng_GadgetText = (UBYTE *)T[sl[i]]; ng.ng_GadgetID = gid[i]; ng.ng_Flags = PLACETEXT_LEFT;
             MK(gd, CYCLE_KIND, GTCY_Labels, (ULONG)lab[i], GTCY_Active, act[i], TAG_DONE);
@@ -581,7 +589,7 @@ static int open_window(void)
     fh = scr->Font->ta_YSize;
     int lw = 0;
     for (int a = 0; a < NA; a++) { int w = tlen(ACT[a]); if (w > lw) lw = w; }
-    const int sl[] = { T_SPEED, T_SOUND,
+    const int sl[] = { T_SPEED, T_SOUND, T_DIFF,
                      };
     int glw = tlen(T[T_PORT]);
     for (int i = 0; i < (int)(sizeof sl / sizeof sl[0]); i++) { int w = tlen(T[sl[i]]); if (w > glw) glw = w; }
@@ -693,6 +701,7 @@ static int run_game(void)
     n += snprintf(cmd + n, sizeof cmd - n, " SCREEN=FULL");   /* zawsze pełny ekran (użytkownik 15.12.2026) */
     if (fps[P.speed]) n += snprintf(cmd + n, sizeof cmd - n, " FPS=%d", fps[P.speed]);
     n += snprintf(cmd + n, sizeof cmd - n, " SOUND=%s", sound_opt[P.sound]);
+    if (P.diff) n += snprintf(cmd + n, sizeof cmd - n, " DIFFICULTY=%s", diff_opt[P.diff]);
     /* przełącznik testowy: ENV:AvPLaunchExtra = dodatkowe opcje (np. LOG=); po teście UnSetEnv */
     { char ex[200]; if (GetVar((STRPTR)"AvPLaunchExtra", (STRPTR)ex, sizeof ex, GVF_GLOBAL_ONLY) > 0)
         snprintf(cmd + n, sizeof cmd - n, " %s", ex); }
@@ -819,6 +828,7 @@ int main(void)
                 if (0) ;
                 else if (id == G_SPEED) P.speed = code;
                 else if (id == G_SOUND) P.sound = code;
+                else if (id == G_DIFF) P.diff = code;
                 else if (id == G_DEV) { P.dev = code + 1; wait_cancel(); ports_setup(); show_fields(); draw_lamps(1); }
                 else if (id == G_PADPIC) show_pad_picture();
                 else if (id >= G_CHGK && id < G_CHGK + NA) {

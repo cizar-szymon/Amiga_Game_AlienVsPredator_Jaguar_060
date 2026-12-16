@@ -25,9 +25,12 @@ then the menu.
 
 Settings window
 ---------------
-Two tabs: Game (speed, sound) and Controls (port, keys, pad); a click switches
+Two tabs: Game (difficulty, speed, sound) and Controls (port, keys, pad); a click switches
 them. When the window does not fit the screen (a big Workbench font), it has scroll bars,
 can be resized and scrolls with the mouse wheel.
+- Difficulty: Normal (as on the Jaguar), Easy - damage done to the enemies times 1.5
+  (what fell after 3 shots falls after 2), Very easy - times 3. Every weapon, also
+  projectiles and explosions; the damage done to the player does not change.
 - Speed: Original (12.5 pictures/s, as on the Jaguar), Faster, Full (no limit). The game
   moves by picture, so a faster speed makes the whole game faster. Full speed: about
   17 pictures/s.

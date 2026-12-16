@@ -23,9 +23,12 @@ uruchamia gre i zamyka okno. Gra startuje od intra, potem menu.
 
 Okno ustawien
 -------------
-Dwie zakladki: Gra (tempo, dzwiek) i Sterowanie (port, klawisze, pad);
+Dwie zakladki: Gra (trudnosc, tempo, dzwiek) i Sterowanie (port, klawisze, pad);
 przelacza sie je kliknieciem. Gdy okno nie miesci sie na ekranie (duza czcionka
 Workbencha), ma suwaki, zmienna wielkosc i przewija sie kolkiem myszy.
+- Trudnosc: Normalna (jak na Jaguarze), Latwa - obrazenia zadane przeciwnikom razy 1,5
+  (co padalo po 3 strzalach, pada po 2), Bardzo latwa - razy 3. Dotyczy kazdej broni,
+  takze pociskow i wybuchow; obrazenia zadawane graczowi sie nie zmieniaja.
 - Tempo: Oryginal (12,5 obrazu/s, jak na Jaguarze), Szybciej, Pelne (bez ograniczenia).
   Gra liczy ruch na kazdy obraz, wiec szybsze tempo przyspiesza cala gre.
   Pelne tempo: okolo 17 obrazow/s.
