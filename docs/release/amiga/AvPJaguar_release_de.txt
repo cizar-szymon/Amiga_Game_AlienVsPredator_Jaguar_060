@@ -1,10 +1,15 @@
-ALIEN VS PREDATOR (Jaguar) fur Amigas mit Warp-Karte - Versionsgeschichte
+ALIEN VS PREDATOR (Jaguar) für Amigas mit Warp-Karte - Versionsgeschichte
 =========================================================================
 
-Fehlermeldungen: F10 (oder Help) im Spiel offnet das Fenster fur die Fehlermeldung, das
+Fehlermeldungen: F10 (oder Help) im Spiel öffnet das Fenster für die Fehlermeldung, das
 Versionsnummer, Amiga, Einstellungen, das Bild vom Bildschirm und den Spielstand an den
 Autor sendet. Ohne Netzwerk: die Dateien in user/bugNNN in der Schublade des Spiels und
 die Datei RAM:AvPJaguar.log per E-Mail.
+
+0.13 (17.12.2026)
+-----------------
+- Die Versionsgeschichte steht in doc/AvPJaguar_release_de.txt (auch PL und EN); WARP HUB
+  zeigt sie im Fenster des Spiels.
 
 0.12 (17.12.2026)
 -----------------
@@ -13,7 +18,7 @@ die Datei RAM:AvPJaguar.log per E-Mail.
 
 0.11 (17.12.2026)
 -----------------
-- Intro, Menus und Charakterauswahl nach dem Verlassen eines Spiels (Esc) mit allen
+- Intro, Menüs und Charakterauswahl nach dem Verlassen eines Spiels (Esc) mit allen
   Bildern (25 pro Sekunde).
 - Schwierigkeit Leicht / Sehr leicht vervielfacht nur den Schaden der Gegner; Blut,
   Funken und Geschosse wirken wie im Original.
@@ -21,21 +26,21 @@ die Datei RAM:AvPJaguar.log per E-Mail.
 0.10 (16.12.2026)
 -----------------
 - Einstellungsfenster, Reiter Spiel: Schwierigkeit - Normal (wie auf dem Jaguar), Leicht
-  (Schaden an den Gegnern mal 1,5: was nach 3 Schussen fiel, fallt nach 2) oder Sehr
-  leicht (mal 3). Fur jede Waffe, auch Geschosse und Explosionen.
+  (Schaden an den Gegnern mal 1,5: was nach 3 Schüssen fiel, fällt nach 2) oder Sehr
+  leicht (mal 3). Für jede Waffe, auch Geschosse und Explosionen.
 
 0.09 (16.12.2026)
 -----------------
-- Erste offentliche Version: das ganze Spiel (Marine, Alien, Predator) auf dem 68060,
+- Erste öffentliche Version: das ganze Spiel (Marine, Alien, Predator) auf dem 68060,
   Vollbild RTG mit 16 Bit.
 - Tempo: original (12,5 Bilder/s), schneller oder ohne Begrenzung.
-- Sound und Musik des Jaguar uber Paula oder AHI.
+- Sound und Musik des Jaguar über Paula oder AHI.
 - Neues HUD (die Taste H schaltet auf das originale um), die Karte in beiden.
 - USB-Tastatur, Joystick und CD32-Pad; Einstellungsfenster mit den Reitern Spiel und
-  Steuerung, eigenen Tasten und Pad-Knopfen sowie einem Bild des Pads.
-- Esc: im Spiel zuruck zum Titelmenu, auf dem Titelbild und im Menu eine Frage zum
-  Beenden; ein Eintrag QUIT im Menu.
+  Steuerung, eigenen Tasten und Pad-Knöpfen sowie einem Bild des Pads.
+- Esc: im Spiel zurück zum Titelmenü, auf dem Titelbild und im Menü eine Frage zum
+  Beenden; ein Eintrag QUIT im Menü.
 - Fehlerberichte aus dem Spiel: F10 oder Help.
-- Einmal entpackte Bildschirme und Wande der Level halt das Spiel in der Datei
-  AvPJaguar.jpc, das nachste Laden ist daher kurzer.
+- Einmal entpackte Bildschirme und Wände der Level hält das Spiel in der Datei
+  AvPJaguar.jpc, das nächste Laden ist daher kürzer.
 

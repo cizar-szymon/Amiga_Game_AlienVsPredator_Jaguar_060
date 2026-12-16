@@ -37,7 +37,7 @@ to it. On the Amiga: `UnZip AvPJaguar-<version>.zip -d Work:Games`, then copy yo
 [`AvPJaguar_en.txt`](releases/amiga/AvPJaguar/doc/AvPJaguar_en.txt) (Polish:
 [`AvPJaguar.txt`](releases/amiga/AvPJaguar/doc/AvPJaguar.txt)),
 [`Install.txt`](releases/amiga/AvPJaguar/doc/Install.txt) and the release history
-[`AvP_release_en.txt`](releases/amiga/AvPJaguar/doc/AvP_release_en.txt).
+[`AvPJaguar_release_en.txt`](releases/amiga/AvPJaguar/doc/AvPJaguar_release_en.txt).
 
 **Requirements:** an Amiga with a 68060 (Warp card), AmigaOS 3.2, RTG (Picasso96) with a 16-bit mode
 of about 320×240, `mmu.library` 46 or newer (MMULib by Thomas Richter), about 16 MB of Fast RAM and

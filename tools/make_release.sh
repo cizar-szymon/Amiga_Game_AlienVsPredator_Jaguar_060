@@ -41,7 +41,7 @@ WR=../MegaDrive_common/WarpReport/build/WarpReport
 [ -f "$WR" ] || WR=tools/release/WarpReport
 [ -f "$WR" ] || { echo "WarpReport missing" >&2; exit 1; }
 cp "$WR" "$R/$G/WarpReport"
-for f in Install.txt $G.txt ${G}_en.txt AvP_release.txt AvP_release_en.txt AvP_release_de.txt; do
+for f in Install.txt $G.txt ${G}_en.txt AvPJaguar_release.txt AvPJaguar_release_en.txt AvPJaguar_release_de.txt; do
 	python tools/ascii_text.py "$D/$f" "$R/$G/doc/$f" $VARIANT
 done
 cp build/pad/AvP_pad_pl.iff build/pad/AvP_pad_en.iff "$R/$G/doc/"
@@ -49,7 +49,7 @@ python tools/ascii_text.py "$D/rom_ReadMe.txt" "$R/$G/rom/ReadMe.txt" $VARIANT
 cp tools/release/icon/warp-drawer.info "$R/$G.info"
 python -W ignore::DeprecationWarning tools/make_doc_icon.py "$R/$G/doc.info" --frame tools/release/icon/drawer.png --crop 0 0 46 40 --transparent --drawer --window 430 300 --pos 230 12 >/dev/null
 # texts and pictures with icons (MultiView); a name with .info at most 30 characters (FFS)
-for t in Install.txt:doc_i:72:10 $G.txt:doc_pl:72:80 ${G}_en.txt:doc_en:282:80 AvP_release.txt:doc_pl:72:150 AvP_release_en.txt:doc_en:282:150 AvP_release_de.txt:doc_i:177:150 AvP_pad_pl.iff:doc_pl:72:220 AvP_pad_en.iff:doc_en:282:220; do
+for t in Install.txt:doc_i:72:10 $G.txt:doc_pl:72:80 ${G}_en.txt:doc_en:282:80 AvPJaguar_release.txt:doc_pl:72:150 AvPJaguar_release_en.txt:doc_en:282:150 AvPJaguar_release_de.txt:doc_i:177:150 AvP_pad_pl.iff:doc_pl:72:220 AvP_pad_en.iff:doc_en:282:220; do
 	IFS=: read -r f pic x y <<EOT
 $t
 EOT

@@ -6,6 +6,11 @@ release number, the Amiga, the settings, the picture on the screen and the state
 game to the author. Without the network: the files in user/bugNNN in the game's drawer
 and the file RAM:AvPJaguar.log by e-mail.
 
+0.13 (17.12.2026)
+-----------------
+- The release history is in doc/AvPJaguar_release_en.txt (also PL and DE); WARP HUB
+  shows it in the game's window.
+
 0.12 (17.12.2026)
 -----------------
 - The sound tables of the Jaguar (jerry_wave.bin) are in the package; the game needs only
