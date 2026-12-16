@@ -5,6 +5,12 @@ Zgłaszanie błędów: F10 (albo Help) w grze otwiera okno zgłoszenia, które w
 numer wydania, opis Amigi, ustawienia, obraz z ekranu i stan gry. Bez sieci: pliki
 z user/bugNNN w szufladzie gry i plik RAM:AvPJaguar.log e-mailem.
 
+0.11 (17.12.2026)
+-----------------
+- Intro, menu i wybór postaci po powrocie z gry (Esc) z pełną liczbą obrazów (25/s).
+- Trudność Łatwa / Bardzo łatwa mnoży obrażenia tylko przeciwnikom; krew, iskry i pociski
+  działają jak w oryginale.
+
 0.10 (16.12.2026)
 -----------------
 - Okno ustawień, zakładka Gra: Trudność - Normalna (jak na Jaguarze), Łatwa (obrażenia

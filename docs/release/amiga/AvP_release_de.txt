@@ -6,6 +6,13 @@ Versionsnummer, Amiga, Einstellungen, das Bild vom Bildschirm und den Spielstand
 Autor sendet. Ohne Netzwerk: die Dateien in user/bugNNN in der Schublade des Spiels und
 die Datei RAM:AvPJaguar.log per E-Mail.
 
+0.11 (17.12.2026)
+-----------------
+- Intro, Menüs und Charakterauswahl nach dem Verlassen eines Spiels (Esc) mit allen
+  Bildern (25 pro Sekunde).
+- Schwierigkeit Leicht / Sehr leicht vervielfacht nur den Schaden der Gegner; Blut,
+  Funken und Geschosse wirken wie im Original.
+
 0.10 (16.12.2026)
 -----------------
 - Einstellungsfenster, Reiter Spiel: Schwierigkeit - Normal (wie auf dem Jaguar), Leicht

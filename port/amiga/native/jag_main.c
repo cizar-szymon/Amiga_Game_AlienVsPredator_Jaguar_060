@@ -610,11 +610,14 @@ static int render_due(void)
     ULONG sw = *(volatile ULONG *)(g_ram + 0x2F548);   /* screen swaps of the game (one per game frame) */
     int play = g_gpu_c_draws && g_vb_n - g_last_maze_vb < 25;
     int every = play ? g_render_every : g_render_menu;   /* intro, menus: more often */
+    /* in a game (a maze drawn, no intro program t3 / t4 since): only there the limits of level loading below; after
+     * Esc (reset of the cartridge) the intro and the menus ran at 12-16 pictures a second instead of 25 (user 17.12.2026) */
+    int sess = g_gpu_c_draws && g_last_maze_vb && !(g_t34_seen && g_t34_vb > g_last_maze_vb);
     /* a level being loaded (after the game's first maze picture, out of play): pictures at most about a quarter of
      * the time.  Leaving an air duct the faded screen is a full-screen 1-bit RMW layer of 40-45 ms a picture on
      * the 68060; every 2nd VBlank that left the loading (JPEG walls on the GPU) 1% of the time - the game looked
      * hung for minutes (user 16.12.2026) */
-    if (!play && g_gpu_c_draws && g_rend_last > 7000UL) {
+    if (!play && sess && g_rend_last > 7000UL) {
         ULONG need = g_rend_last * 4UL / 14188UL;           /* VBlanks of 20 ms (E-Clock 709 379 Hz) */
         if (need > 25) need = 25;
         if ((ULONG)every < need) every = (int)need;
@@ -622,7 +625,7 @@ static int render_due(void)
     /* a level being loaded (from the change of cur_level to its first maze picture): the screen stands still while
      * the walls are unpacked - a picture only when the list, CLUT or the shown buffer changed, else 4 a second
      * (pixels drawn into the same buffer show at most 1/4 s late).  LOADPIC=ON: the old way */
-    if (!play && g_lev_wait_draw && !g_load_pic && (g_ram[0x2F5AA] | g_ram[0x2F5AB]) && g_vb_n - g_last_sleep_vb > 5) {
+    if (!play && sess && g_lev_wait_draw && !g_load_pic && (g_ram[0x2F5AA] | g_ram[0x2F5AB]) && g_vb_n - g_last_sleep_vb > 5) {
         ULONG sig = jhw_op_sig();
         if (sig != g_load_sig || sw != g_render_swap || g_vb_n - g_render_vb >= 12) {
             g_load_sig = sig; g_render_swap = sw; g_render_vb = g_vb_n;
@@ -881,7 +884,7 @@ void avp_easy_asm(void);
  * The creature loop of AMP.S (UpdateAMPs, RAM $1551E: move.l d0,a1 ; move.l d7,-(sp) ; move.l a0,-(sp), just
  * before the creature's handler) calls avp_easy_c with the creature (a0); its energy (amp_energy +$26) is compared
  * with the energy at its last turn, kept here per creature block (amp_size 48, 300 blocks).  A new creature in a
- * block (other type, more energy) or a new level starts it again.  Normal: no patch at all. */
+ * block (other type, more energy) or a new level starts it again; only the enemy types.  Normal: no patch at all. */
 static int g_dmg_mul = 2;                  /* damage x g_dmg_mul / 2: 2 normal, 3 easy, 6 very easy */
 static ULONG g_easy_hits, g_easy_patched;
 static struct { ULONG a; UWORD cr; WORD e; } g_easy[512];
@@ -893,6 +896,10 @@ void avp_easy_c(ULONG a)
     WORD e = *(WORD *)(p + 0x26);
     int k = (int)((a / 48) & 511);
     if (lv != g_easy_level) { memset(g_easy, 0, sizeof g_easy); g_easy_level = lv; }
+    /* only the enemies (AC_ALIEN 0, PREDATOR 1, HUMAN 2, EGG 3, FACEHUG 4, ACRAWL 5, AQUEEN 37): sparks and blood
+     * (AC_SPARK1/2, AC_ABLOOD/PBLOOD/MBLOOD) count their animation frames down in amp_energy to exactly 0 - a bigger
+     * step jumped over 0 and the drop of blood stayed in the air (user 17.12.2026) */
+    if (cr > 5 && cr != 37) { g_easy[k].a = 0; return; }
     if (g_easy[k].a != a || g_easy[k].cr != cr || e > g_easy[k].e) {
         g_easy[k].a = a; g_easy[k].cr = cr; g_easy[k].e = e;
         return;
