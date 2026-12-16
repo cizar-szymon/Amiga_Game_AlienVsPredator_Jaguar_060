@@ -5,7 +5,7 @@ Alien vs Predator (Rebellion / Atari, 1994, Atari Jaguar) on the Amiga. The game
 the cartridge runs straight on the 68060, the programs of the Jaguar's chips (GPU, blitter,
 Object Processor, sound) are rewritten for the Amiga. The game uses the cartridge ROM (in
 the rom drawer).
-The ROM and the Jaguar's sound tables are not in the package - see Install.txt.
+The cartridge ROM is not in the package - see Install.txt.
 
 Requirements
 ------------

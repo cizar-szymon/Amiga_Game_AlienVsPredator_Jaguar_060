@@ -4,7 +4,7 @@ ALIEN VS PREDATOR (Atari Jaguar) dla Amigi z karta Warp
 Alien vs Predator (Rebellion / Atari, 1994, Atari Jaguar) na Amidze. Kod gry z kartridza
 dziala wprost na 68060, programy ukladow Jaguara (GPU, blitter, Object Processor, dzwiek)
 sa przepisane dla Amigi. Gra korzysta z ROM-u kartridza (w szufladzie rom).
-ROM-u i tablic dzwieku Jaguara nie ma w paczce - patrz Install.txt.
+ROM-u kartridza nie ma w paczce - patrz Install.txt.
 
 Wymagania
 ---------

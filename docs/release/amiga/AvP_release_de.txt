@@ -6,6 +6,11 @@ Versionsnummer, Amiga, Einstellungen, das Bild vom Bildschirm und den Spielstand
 Autor sendet. Ohne Netzwerk: die Dateien in user/bugNNN in der Schublade des Spiels und
 die Datei RAM:AvPJaguar.log per E-Mail.
 
+0.12 (17.12.2026)
+-----------------
+- Die Tontabellen des Jaguar (jerry_wave.bin) sind im Paket; das Spiel braucht nur das
+  ROM des Moduls.
+
 0.11 (17.12.2026)
 -----------------
 - Intro, Menüs und Charakterauswahl nach dem Verlassen eines Spiels (Esc) mit allen

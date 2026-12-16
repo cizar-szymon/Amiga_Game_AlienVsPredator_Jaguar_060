@@ -43,7 +43,7 @@ int main(int argc, char **argv)
 	if (argc < 5) { fprintf(stderr, "usage: sfx_rip RAMDUMP ROM OUTDIR NAME:DESC ..\n"); return 2; }
 	jag_ram = load(argv[1], NULL); jag_rom = load(argv[2], &jag_rom_size);
 	avp_snd_init(dsp, jag_rom, jag_rom_size, jag_ram);
-	{ FILE *f = fopen("private/jerry/jerry_wave.bin", "rb"); static u8 w[0x1000]; if (f) { if (fread(w, 1, 0x1000, f) == 0x1000) avp_snd_set_wave(w); fclose(f); } else fprintf(stderr, "no private/jerry/jerry_wave.bin: FM effects silent\n"); }
+	{ FILE *f = fopen("data/jerry_wave.bin", "rb"); static u8 w[0x1000]; if (f) { if (fread(w, 1, 0x1000, f) == 0x1000) avp_snd_set_wave(w); fclose(f); } else fprintf(stderr, "no data/jerry_wave.bin: FM effects silent\n"); }
 	for (a = 4; a < argc; a++) {
 		char name[64], out[512]; unsigned da;
 		u8 *v = dsp + 0xC00, *d;

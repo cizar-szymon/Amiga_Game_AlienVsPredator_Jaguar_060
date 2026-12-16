@@ -4,6 +4,8 @@ port/**/build/
 port/src/gpu_blobs.c
 *.j64
 *.bin
+!data/jerry_wave.bin
+!releases/amiga/AvPJaguar/jerry_wave.bin
 *.jpc
 *.eeprom
 /private/

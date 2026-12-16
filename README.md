@@ -32,8 +32,8 @@ This is a test (beta) version.
 ## Play it
 
 The release is in [`releases/amiga`](releases/amiga): `AvPJaguar-<version>.zip`, also unpacked next
-to it. On the Amiga: `UnZip AvPJaguar-<version>.zip -d Work:Games`, then copy the two files below into
-the `AvPJaguar` drawer and double-click **AvPJaguar**. Read
+to it. On the Amiga: `UnZip AvPJaguar-<version>.zip -d Work:Games`, then copy your ROM (below) into the
+`AvPJaguar` drawer and double-click **AvPJaguar**. Read
 [`AvPJaguar_en.txt`](releases/amiga/AvPJaguar/doc/AvPJaguar_en.txt) (Polish:
 [`AvPJaguar.txt`](releases/amiga/AvPJaguar/doc/AvPJaguar.txt)),
 [`Install.txt`](releases/amiga/AvPJaguar/doc/Install.txt) and the release history
@@ -43,19 +43,12 @@ the `AvPJaguar` drawer and double-click **AvPJaguar**. Read
 of about 320×240, `mmu.library` 46 or newer (MMULib by Thomas Richter), about 16 MB of Fast RAM and
 6 MB on the disk; a USB keyboard or a CD32 pad / joystick. Bug reports need a TCP/IP stack.
 
-**The game data is not included.** Copy into the `AvPJaguar` drawer:
+**The ROM is not included.** Copy your dump of the cartridge **Alien vs Predator (World)** (a `.j64`
+file, renamed) as `rom/AvP.j64` into the `AvPJaguar` drawer: 4 194 304 bytes, SHA-256
+`b31ca5c2415881ce50d0c076d327297547214a6240f0058b0f225a74f7ce440b`.
 
-| File | What it is | Size | SHA-256 |
-|---|---|---|---|
-| `rom/AvP.j64` | your dump of the cartridge **Alien vs Predator (World)** (a `.j64` file, renamed) | 4 194 304 bytes | `b31ca5c2415881ce50d0c076d327297547214a6240f0058b0f225a74f7ce440b` |
-| `jerry_wave.bin` | the wave tables of the Jaguar's Jerry chip (`$F1D000`–`$F1DFFF`), in the console, not in the cartridge | 4 096 bytes | `d56d8affb5d54c5696e5e660aedf6761a498c6d3d7019d3219950bdba4329a0e` |
-
-`jerry_wave.bin` is made with the BigPEmu emulator: copy
-[`tools/bigpemu/avp_jerrydump.c`](tools/bigpemu/avp_jerrydump.c) to BigPEmu's `Scripts`, enable
-scripts, start the game; after 300 frames the script writes `avp_jerry.bin` into BigPEmu's user
-folder (`%APPDATA%\BigPEmu`). Then `python tools/jerry_wave.py avp_jerry.bin jerry_wave.bin` cuts the
-tables out and checks them. Without this file the game runs, but the motion tracker's beep, the
-alarm and part of the music are silent.
+The wave tables of the Jaguar's Jerry chip (`jerry_wave.bin`, 4 096 bytes, `$F1D000`–`$F1DFFF`; in the
+console, not in the cartridge) are in the package and in [`data/`](data/jerry_wave.bin).
 
 ## How it works
 
