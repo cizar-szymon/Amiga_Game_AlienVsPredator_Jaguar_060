@@ -1,0 +1,23 @@
+ALIEN VS PREDATOR (Jaguar) for Amigas with a Warp card - release history
+========================================================================
+
+Bug reports: F10 (or Help) in the game opens the bug report window, which sends the
+release number, the Amiga, the settings, the picture on the screen and the state of the
+game to the author. Without the network: the files in user/bugNNN in the game's drawer
+and the file RAM:AvPJaguar.log by e-mail.
+
+0.09 (16.12.2026)
+-----------------
+- First public release: the whole game (marine, Alien, Predator) on the 68060, full
+  screen RTG in 16 bits.
+- Speed: original (12.5 pictures/s), faster or no limit.
+- The Jaguar's sound and music through Paula or AHI.
+- New HUD (the H key switches to the original one), the map in both.
+- USB keyboard, joystick and CD32 pad; a settings window with the Game and Controls
+  tabs, your own keys and pad buttons, and a picture of the pad.
+- Esc: in the game back to the title menu, on the title screen and in the menu a
+  question about quitting; a QUIT entry in the menu.
+- Bug reports from the game: F10 or Help.
+- The game keeps the screens and the walls of the levels, once unpacked, in the file
+  AvPJaguar.jpc, so loading them again is shorter.
+

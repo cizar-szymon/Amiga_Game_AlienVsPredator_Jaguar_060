@@ -1,0 +1,85 @@
+ALIEN VS PREDATOR (Atari Jaguar) for Amigas with a Warp card
+============================================================
+
+Alien vs Predator (Rebellion / Atari, 1994, Atari Jaguar) on the Amiga. The game code of
+the cartridge runs straight on the 68060, the programs of the Jaguar's chips (GPU, blitter,
+Object Processor, sound) are rewritten for the Amiga. The game uses the cartridge ROM (in
+the rom drawer).
+The ROM and the Jaguar's sound tables are not in the package - see Install.txt.
+
+Requirements
+------------
+- An Amiga with a Warp card with a 68060. Tested on an A1200 with a Warp 1260 Extreme
+  (68060 100 MHz) and on an A4000 with a Warp 7060.
+- AmigaOS 3.2, an RTG graphics card (Picasso96) with a 16-bit mode of about 320x240.
+- mmu.library 46 or newer (the game runs in its own MMU context).
+- About 6 MB on the disk, about 16 MB of Fast memory.
+- A keyboard connected through USB (to the Warp card) or a CD32 pad / joystick in port 2.
+  With the Amiga keyboard the controls work badly.
+
+Starting
+--------
+A double click on the AvPJaguar icon opens the settings window on the Workbench, the
+Play button starts the game and closes the window. The game starts with the intro,
+then the menu.
+
+Settings window
+---------------
+Two tabs: Game (speed, sound) and Controls (port, keys, pad); a click switches
+them. When the window does not fit the screen (a big Workbench font), it has scroll bars,
+can be resized and scrolls with the mouse wheel.
+- Speed: Original (12.5 pictures/s, as on the Jaguar), Faster, Full (no limit). The game
+  moves by picture, so a faster speed makes the whole game faster. Full speed: about
+  17 pictures/s.
+- Sound: Paula, AHI or no sound.
+- Joystick port: joystick or CD32 pad.
+- Controls: a key and a pad button for every action; Change, then press the new key or
+  button (Esc cancels). The lamp next to it lights while the action is pressed. Default
+  brings back the keys and buttons.
+- CD32 pad... shows a picture of the pad.
+- Save stores the settings (AvPJaguar.prefs), Play stores them too.
+
+Controls (default)
+------------------
+  action                USB keyboard         CD32 pad
+  move, turn            arrows               D-pad
+  fire / attack         Z                    red
+  doors, lifts, ducts   X                    blue
+  second attack         C                    green
+  next weapon           Space                yellow
+  step left / right     , / .                L / R
+  pause                 P                    Play (short)
+  map                   M (or 8)             Play + up
+  medikit               5                    Play + down
+  predator vision       6                    Play + left
+  Option                O (or Return)        Play + right
+The digits 1-9, 0, * and # (also on the keypad) work as the keypad of the Jaguar pad:
+1-4 weapons, 8 map. H switches the HUD: new (energy, tracker and weapon in the corners)
+or the original Jaguar one.
+Joystick: button 1 fire, button 2 doors; the rest from the keyboard.
+
+Esc: in the game back to the title screen, in the menu a question whether to quit
+(Return - yes, Esc - no). The menu also has a QUIT line.
+
+Bug reports: F10 (or Help) anywhere in the game. The game pauses, writes a description
+(version, Amiga, settings, level), the picture on the screen and the state of the game
+to user/bugNNN in its drawer, and opens the bug report window on the Workbench: your
+e-mail (optional, remembered) and what happened (up to 1000 letters). Send sends it to
+the author's game server and shows the number of the report; Exit closes the window
+without sending. When the window closes, the game comes back to its screen and goes
+on. Sending needs a TCP/IP stack (e.g. Roadshow); without the network the files stay
+in user/bugNNN and can be sent by e-mail.
+
+The screens and the walls of the levels are packed in the cartridge (JPEG). Once
+unpacked, the game keeps them in the file AvPJaguar.jpc in its drawer (a few MB), so
+loading the same screen or level again is much shorter. The file may be deleted - the
+game makes it again.
+
+The game keeps its progress and the high scores in the file AvPJaguar.eeprom in the
+game's drawer (on the Jaguar: the EEPROM of the cartridge).
+
+Notes
+-----
+- The first loading of each screen and level takes longer (unpacking the pictures, see
+  AvPJaguar.jpc above).
+- The game writes its messages to RAM:AvPJaguar.log (useful for bug reports).

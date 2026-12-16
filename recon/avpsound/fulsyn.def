@@ -1,0 +1,6 @@
+; fulsyn.def - DSP synth table layout (music module has no source)
+; Reconstructed for the AvP Amiga port; not Rebellion's file.
+; TABLESTART = $F1BC00 in RDB.SYM; voice table size from the cart code: MAZESCRN pause code
+; ($CE94..$CF0A) uses TABLESTART+$50 (voice 2) and TABLESTART+$A0 (voice 3).
+TABLESTART	equ	$F1BC00
+taboff		equ	$50

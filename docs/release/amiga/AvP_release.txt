@@ -1,0 +1,22 @@
+ALIEN VS PREDATOR (Jaguar) dla Amigi z kartą Warp – historia wydań
+===================================================================
+
+Zgłaszanie błędów: F10 (albo Help) w grze otwiera okno zgłoszenia, które wysyła autorowi
+numer wydania, opis Amigi, ustawienia, obraz z ekranu i stan gry. Bez sieci: pliki
+z user/bugNNN w szufladzie gry i plik RAM:AvPJaguar.log e-mailem.
+
+0.09 (16.12.2026)
+-----------------
+- Pierwsze publiczne wydanie: cała gra (marine, Obcy, Predator) na 68060, pełny ekran
+  RTG 16 bitów.
+- Tempo: oryginalne (12,5 obrazu/s), szybsze albo bez ograniczenia.
+- Dźwięk i muzyka Jaguara przez Paulę albo AHI.
+- Nowy HUD (klawisz H przełącza na oryginalny), mapa w obu.
+- Klawiatura USB, joystick i pad CD32; okno ustawień z zakładkami Gra i Sterowanie,
+  własnymi klawiszami i przyciskami pada oraz obrazkiem pada.
+- Esc: w grze powrót do menu tytułowego, na ekranie tytułowym i w menu pytanie
+  o wyjście; pozycja QUIT w menu.
+- Zgłaszanie błędów z gry: F10 albo Help.
+- Raz rozpakowane ekrany i ściany poziomów gra trzyma w pliku AvPJaguar.jpc, więc
+  następne wczytanie jest krótsze.
+

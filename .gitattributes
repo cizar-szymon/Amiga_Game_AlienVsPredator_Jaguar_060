@@ -1,0 +1,2 @@
+# the release files byte for byte as in the ZIP (WARP HUB installs them file by file)
+releases/** -text

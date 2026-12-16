@@ -1,0 +1,13 @@
+# builds and files made from the ROM (never in git)
+build/
+port/**/build/
+port/src/gpu_blobs.c
+*.j64
+*.bin
+*.jpc
+*.eeprom
+private/
+rom/
+gmon.out
+__pycache__/
+# the release drawer and its ZIP are in git (releases/), the ROM never

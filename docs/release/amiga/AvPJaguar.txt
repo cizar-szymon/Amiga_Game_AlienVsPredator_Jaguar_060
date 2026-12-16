@@ -1,0 +1,81 @@
+ALIEN VS PREDATOR (Atari Jaguar) dla Amigi z kartą Warp
+=======================================================
+
+Alien vs Predator (Rebellion / Atari, 1994, Atari Jaguar) na Amidze. Kod gry z kartridża
+działa wprost na 68060, programy układów Jaguara (GPU, blitter, Object Processor, dźwięk)
+są przepisane dla Amigi. Gra korzysta z ROM-u kartridża (w szufladzie rom).
+ROM-u i tablic dźwięku Jaguara nie ma w paczce - patrz Install.txt.
+
+Wymagania
+---------
+- Amiga z kartą Warp z procesorem 68060. Sprawdzone na A1200 z Warp 1260 Extreme
+  (68060 100 MHz) i na A4000 z Warp 7060.
+- AmigaOS 3.2, karta graficzna RTG (Picasso96) z trybem 16-bitowym około 320x240.
+- mmu.library 46 lub nowsza (gra działa w osobnym kontekście MMU).
+- Około 6 MB na dysku, około 16 MB pamięci Fast.
+- Klawiatura podłączona przez USB (do karty Warp) albo pad CD32 / joystick w porcie 2.
+  Z klawiaturą Amigi sterowanie działa źle.
+
+Uruchomienie
+------------
+Dwuklik na ikonie AvPJaguar otwiera okno ustawień na Workbenchu, przycisk Graj
+uruchamia grę i zamyka okno. Gra startuje od intra, potem menu.
+
+Okno ustawień
+-------------
+Dwie zakładki: Gra (tempo, dźwięk) i Sterowanie (port, klawisze, pad);
+przełącza się je kliknięciem. Gdy okno nie mieści się na ekranie (duża czcionka
+Workbencha), ma suwaki, zmienną wielkość i przewija się kółkiem myszy.
+- Tempo: Oryginał (12,5 obrazu/s, jak na Jaguarze), Szybciej, Pełne (bez ograniczenia).
+  Gra liczy ruch na każdy obraz, więc szybsze tempo przyspiesza całą grę.
+  Pełne tempo: około 17 obrazów/s.
+- Dźwięk: Paula, AHI albo bez dźwięku.
+- Port joysticka: joystick albo pad CD32.
+- Sterowanie: przy każdej akcji klawisz i przycisk pada; Zmień i naciśnij nowy klawisz
+  albo przycisk (Esc anuluje). Lampka obok świeci, gdy akcja jest naciśnięta.
+  Domyślne przywraca klawisze i przyciski.
+- Pad CD32... pokazuje obrazek z opisem pada.
+- Zapisz zapisuje ustawienia (AvPJaguar.prefs), Graj też je zapisuje.
+
+Sterowanie (domyślnie)
+----------------------
+  akcja                 klawiatura USB       pad CD32
+  ruch, obrót           strzałki             krzyżak
+  strzał / atak         Z                    czerwony
+  drzwi, windy, szyby   X                    niebieski
+  drugi atak            C                    zielony
+  następna broń         Spacja               żółty
+  krok w lewo / prawo   , / .                L / R
+  pauza                 P                    Play (krótko)
+  mapa                  M (lub 8)            Play + góra
+  apteczka              5                    Play + dół
+  widzenie Predatora    6                    Play + lewo
+  Option                O (lub Return)       Play + prawo
+Cyfry 1-9, 0, * i # (także na klawiaturze numerycznej) działają jak klawiatura pada
+Jaguara: 1-4 broń, 8 mapa. H przełącza HUD: nowy (energia, skaner i broń w rogach)
+albo oryginalny z Jaguara.
+Joystick: przycisk 1 strzał, przycisk 2 drzwi; reszta z klawiatury.
+
+Esc: w grze powrót do ekranu tytułowego, w menu pytanie o wyjście (Return - tak,
+Esc - nie). W menu jest też pozycja QUIT.
+
+Zgłaszanie błędów: F10 (albo Help) w dowolnym miejscu gry. Gra robi pauzę, zapisuje
+w szufladzie gry user/bugNNN opis (wersja, Amiga, ustawienia, poziom), obraz z ekranu
+i stan gry, i otwiera na Workbenchu okno zgłoszenia: e-mail (nieobowiązkowy,
+zapamiętany) i opis, co się stało (do 1000 znaków). Wyślij wysyła to na serwer gier
+autora i pokazuje numer zgłoszenia; Wyjdź zamyka okno bez wysyłania. Po zamknięciu
+okna gra wraca na swój ekran i toczy się dalej. Wysyłka wymaga stosu TCP/IP (np.
+Roadshow); bez sieci pliki zostają w user/bugNNN i można je wysłać e-mailem.
+
+Obrazy ekranów i ściany poziomów są w kartridżu spakowane (JPEG). Raz rozpakowane gra
+zapisuje w pliku AvPJaguar.jpc w szufladzie gry (kilka MB), więc kolejne wczytanie tego
+samego ekranu czy poziomu jest dużo krótsze. Plik można skasować - gra zrobi go od nowa.
+
+Postęp i najlepsze wyniki gra zapisuje w pliku AvPJaguar.eeprom w szufladzie gry
+(na Jaguarze: pamięć EEPROM kartridża).
+
+Uwagi
+-----
+- Pierwsze wczytanie każdego ekranu i poziomu trwa dłużej (rozpakowanie obrazów,
+  patrz AvPJaguar.jpc wyżej).
+- Gra zapisuje komunikaty w RAM:AvPJaguar.log (przydatne przy zgłaszaniu błędów).

@@ -1,0 +1,41 @@
+ALIEN VS PREDATOR (Jaguar) - installation / instalacja
+======================================================
+
+EN: Needed: a Warp card with a 68060, AmigaOS 3.2, an RTG card with a 16-bit mode of
+about 320x240, mmu.library 46 or newer, about 6 MB on the disk.
+The package has no data of the game. Copy into the AvPJaguar drawer:
+
+1. rom/AvP.j64 - the ROM of YOUR cartridge "Alien vs Predator (World)":
+   4194304 bytes, SHA-256
+   b31ca5c2415881ce50d0c076d327297547214a6240f0058b0f225a74f7ce440b
+   (a dump of the cartridge as a .j64 file; rename it to AvP.j64). Without it the
+   settings window says that the ROM is missing.
+2. jerry_wave.bin (next to the AvPGame program) - the wave tables of the Jaguar's
+   Jerry chip, 4096 bytes, SHA-256
+   d56d8affb5d54c5696e5e660aedf6761a498c6d3d7019d3219950bdba4329a0e.
+   They are in the console, not in the cartridge. Made with the BigPEmu emulator:
+   the script tools/bigpemu/avp_jerrydump.c of the GitHub repository writes
+   avp_jerry.bin, "python tools/jerry_wave.py avp_jerry.bin jerry_wave.bin" cuts the
+   tables out and checks them. Without the file the game runs, but the motion
+   tracker's beep, the alarm and part of the music are silent.
+
+Then the AvPJaguar icon opens the settings window, Play starts the game.
+
+PL: Potrzebne: karta Warp z 68060, AmigaOS 3.2, karta RTG z trybem 16-bitowym około
+320x240, mmu.library 46 lub nowsza, około 6 MB na dysku.
+W paczce nie ma danych gry. Do szuflady AvPJaguar skopiuj:
+
+1. rom/AvP.j64 - ROM TWOJEGO kartridża "Alien vs Predator (World)": 4194304 bajty,
+   SHA-256 b31ca5c2415881ce50d0c076d327297547214a6240f0058b0f225a74f7ce440b
+   (zrzut kartridża jako plik .j64, ze zmienioną nazwą na AvP.j64). Bez niego okno
+   ustawień mówi, że brak ROM-u.
+2. jerry_wave.bin (obok programu AvPGame) - tablice fal układu Jerry Jaguara,
+   4096 bajtów, SHA-256
+   d56d8affb5d54c5696e5e660aedf6761a498c6d3d7019d3219950bdba4329a0e.
+   Są w konsoli, nie w kartridżu. Robi się je emulatorem BigPEmu: skrypt
+   tools/bigpemu/avp_jerrydump.c z repozytorium na GitHubie zapisuje avp_jerry.bin,
+   "python tools/jerry_wave.py avp_jerry.bin jerry_wave.bin" wycina tablice
+   i sprawdza je. Bez pliku gra działa, ale pisk skanera ruchu, alarm i część muzyki
+   milczą.
+
+Potem ikona AvPJaguar otwiera okno ustawień, Graj uruchamia grę.
