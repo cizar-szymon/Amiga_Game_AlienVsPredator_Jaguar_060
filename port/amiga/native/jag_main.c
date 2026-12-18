@@ -1116,7 +1116,7 @@ static void key(UWORD code, int down)
 /* the joystick / CD32 pad, read once a tick (ReadJoyPort is slow): its keys are set and cleared only when they change,
  * so the keyboard keeps working beside it.  The pause button: short = pause; held + a direction = map (up), medikit
  * (down), predator vision (left), Option (right), and the directions do not move meanwhile. */
-static ULONG g_pad_prev;
+static ULONG g_pad_prev, g_pad_reset, g_pad_reset_vb;
 static UBYTE g_pad_on[JK_N];
 static int g_pause_combo;
 static void pad_tick(void)
@@ -1129,6 +1129,13 @@ static void pad_tick(void)
     if (g_pad_dev && LowLevelBase) {
         ULONG raw, prev = g_pad_prev;
         st = ReadJoyPort(1);
+        /* CD32: the port must stay a game controller; another program (the settings window closing, a game ending)
+         * can put it back to the system meanwhile - then only the joystick bits come.  Set again, at most once a
+         * second (user 17.12.2026: the CD32 pad sometimes not recognised at start) */
+        if (cd32 && (st & JP_TYPE_MASK) != JP_TYPE_GAMECTLR && g_vb_n - g_pad_reset_vb >= 50) {
+            g_pad_reset_vb = g_vb_n; g_pad_reset++;
+            SetJoyPortAttrs(1, SJA_Type, SJA_TYPE_GAMECTLR, TAG_DONE);
+        }
         if ((st & JP_TYPE_MASK) == JP_TYPE_NOTAVAIL) st = 0;
         st &= JPF_JOY_UP | JPF_JOY_DOWN | JPF_JOY_LEFT | JPF_JOY_RIGHT |
               (cd32 ? JPF_BUTTON_RED | JPF_BUTTON_BLUE | JPF_BUTTON_GREEN | JPF_BUTTON_YELLOW | JPF_BUTTON_PLAY |
@@ -1888,6 +1895,7 @@ int main(int argc, char **argv)
     nlog("[exit] time: OP render %lu ms, VBlank handler %lu ms, GPU C continued %lu ms (%lu times), interpreter slices %lu ms, total %lu s\n",
          (unsigned long)(g_render_ticks / 709), (unsigned long)(g_vb_ticks / 709), (unsigned long)(g_blob_cont_ticks / 709),
          (unsigned long)g_blob_conts, (unsigned long)(g_interp_ticks / 709), (unsigned long)g_ticks / 50);
+    if (g_pad_reset) nlog("[exit] CD32 pad: port set to a game controller again %lu times (another program had reset it)\n", g_pad_reset);
     nlog("[exit] object pointer code patched at %d of 2 places\n", g_objptr_patched);
     if (g_dmg_mul != 2)
         nlog("[exit] difficulty: damage x%d/2, creature loop %s, %lu hits made stronger\n", g_dmg_mul,

@@ -6,6 +6,12 @@ Versionsnummer, Amiga, Einstellungen, das Bild vom Bildschirm und den Spielstand
 Autor sendet. Ohne Netzwerk: die Dateien in user/bugNNN in der Schublade des Spiels und
 die Datei RAM:AvPJaguar.log per E-Mail.
 
+0.14 (18.12.2026)
+-----------------
+- Das CD32-Pad funktioniert mit allen Knopfen auch beim Start aus dem
+  Einstellungsfenster; stellt ein anderes Programm den Anschluss auf Joystick um, kehrt
+  das Spiel innerhalb einer Sekunde zum CD32-Pad zuruck.
+
 0.13 (17.12.2026)
 -----------------
 - Die Versionsgeschichte steht in doc/AvPJaguar_release_de.txt (auch PL und EN); WARP HUB

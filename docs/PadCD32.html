@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Pad CD32 na Amidze: obsługa i błędy</title>
+<style>
+@page { size: A4; margin: 18mm 16mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 20pt; margin: 0 0 2mm; }
+.sub { color: #666; margin-bottom: 6mm; }
+h2 { font-size: 13.5pt; margin: 7mm 0 2mm; border-bottom: 1.5px solid #c33; padding-bottom: 1mm; }
+h3 { font-size: 11pt; margin: 4mm 0 1mm; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 9.5pt; }
+th, td { border: 1px solid #bbb; padding: 1.5mm 2mm; vertical-align: top; text-align: left; }
+th { background: #eee; }
+code, pre { font-family: Consolas, monospace; font-size: 9pt; }
+pre { background: #f4f4f4; border: 1px solid #ddd; padding: 2.5mm; white-space: pre-wrap; }
+.box { background: #fff4f0; border-left: 4px solid #c33; padding: 2mm 3mm; margin: 3mm 0; }
+.ok { background: #f0f8f0; border-left: 4px solid #393; padding: 2mm 3mm; margin: 3mm 0; }
+.seq td:first-child { width: 12mm; text-align: center; font-weight: bold; }
+.bad { color: #b00; font-weight: bold; }
+</style></head><body>
+
+<h1>Pad CD32 na Amidze: obsługa i błędy</h1>
+<div class="sub">17.12.2026 · na podstawie poprawki w porcie Alien vs Predator (Jaguar), wersja testowa po 0.13</div>
+
+<div class="box"><b>W skrócie.</b> Pad CD32 działa jako pad (7 przycisków) tylko wtedy, gdy port joysticka jest ustawiony
+w trybie pada. To ustawienie jest wspólne dla całego systemu: każdy program może je zmienić albo cofnąć.
+Pad „przestaje być rozpoznawany”, gdy inny program (najczęściej okno startowe gry przy zamykaniu) oddaje port systemowi
+już po tym, jak gra ustawiła tryb pada. Gra powinna sama ustawić tryb pada i pilnować go w trakcie działania.</div>
+
+<h2>1. Jak Amiga czyta pad CD32</h2>
+<p>Port joysticka Amigi zna sam z siebie tylko zwykły joystick: cztery kierunki (linie 1–4) i dwa przyciski
+(linia 6 – przycisk 1, linia 9 – przycisk 2). Pad CD32 ma siedem przycisków: czerwony, niebieski, zielony, żółty,
+Play, lewy i prawy przycisk górny.</p>
+<p>Żeby je odczytać, pad ma w środku rejestr przesuwny, a program przełącza port w inny tryb pracy:</p>
+<ol>
+<li>linia 5 portu (sterowana przez rejestr <code>POTGO</code>) przestawiona na wyjście i stan niski – pad zapamiętuje
+stan przycisków i przechodzi w tryb odczytu szeregowego;</li>
+<li>linia 6 (normalnie przycisk ognia, układ CIA) przestawiona na wyjście – program podaje na niej impulsy zegara;</li>
+<li>po każdym impulsie na linii 9 pojawia się stan kolejnego przycisku;</li>
+<li>na koniec linie wracają do zwykłego ustawienia.</li>
+</ol>
+<p>Kierunki pad podaje zawsze tak jak joystick. Bez tego trybu pad działa jak joystick z dwoma przyciskami
+(czerwony = ogień 1, niebieski = ogień 2), a pozostałe przyciski milczą.</p>
+
+<h2>2. lowlevel.library: typ portu</h2>
+<p>W systemie odczyt robi zwykle <code>lowlevel.library</code> (od Kickstartu 3.1). Biblioteka pamięta dla każdego
+portu, co według niej w nim siedzi, i według tego czyta.</p>
+<table>
+<tr><th>Funkcja / ustawienie</th><th>Działanie</th></tr>
+<tr><td><code>ReadJoyPort(port)</code></td><td>zwraca stan portu; górne bity mówią, jaki typ biblioteka przyjęła:
+<code>JP_TYPE_GAMECTLR</code> (pad CD32), <code>JP_TYPE_JOYSTK</code>, <code>JP_TYPE_MOUSE</code>, <code>JP_TYPE_NOTAVAIL</code></td></tr>
+<tr><td><code>SJA_TYPE_AUTOSENSE</code></td><td>ustawienie domyślne: przy pierwszym odczycie biblioteka sprawdza, co jest w porcie, i <b>zapamiętuje wynik</b></td></tr>
+<tr><td><code>SetJoyPortAttrs(port, SJA_Type, SJA_TYPE_GAMECTLR)</code></td><td>wymusza tryb pada CD32, bez zgadywania</td></tr>
+<tr><td><code>SetJoyPortAttrs(port, SJA_Type, SJA_TYPE_JOYSTK)</code></td><td>wymusza zwykły joystick</td></tr>
+<tr><td><code>SetJoyPortAttrs(port, SJA_Reinitialize, TRUE)</code></td><td>oddaje port systemowi: zwalnia zajęte linie i wraca do automatycznego rozpoznania</td></tr>
+</table>
+<p>To ustawienie nie należy do programu, tylko do biblioteki – <b>jedno na cały system</b>. Zmiana zrobiona przez
+jeden program działa od razu w innym, który akurat czyta ten sam port.</p>
+
+<h2>3. Kiedy pad przestaje działać jako CD32</h2>
+<table>
+<tr><th>Przyczyna</th><th>Co się dzieje</th><th>Jak rozpoznać</th></tr>
+<tr><td>Inny program oddał port systemowi (<code>SJA_Reinitialize</code>) albo ustawił joystick</td>
+<td>najczęściej program przy wyjściu, gdy gra już działa; gra traci tryb pada w trakcie</td>
+<td>„czasem działa, czasem nie” – zależy od chwili, w której zamknie się drugi program</td></tr>
+<tr><td>Automatyczne rozpoznanie się pomyliło</td>
+<td>pad podłączony po pierwszym odczycie, przycisk wciśnięty przy pierwszym odczycie; biblioteka zapamiętuje „joystick”</td>
+<td>błąd trwa, dopóki ktoś nie ustawi portu od nowa (albo do restartu)</td></tr>
+<tr><td>Program czyta sprzęt z pominięciem biblioteki</td>
+<td>sam przestawia linie 5, 6 i 9 (częste w starszych grach i programach)</td>
+<td>po takim programie pad nie działa w innych do restartu albo ponownego ustawienia</td></tr>
+<tr><td>Dwa programy czytają ten sam port naraz</td>
+<td>każdy przestawia linie po swojemu, odczyty się przeplatają</td>
+<td>przyciski „mrugają” albo giną pojedyncze naciśnięcia</td></tr>
+</table>
+
+<h2>4. Przypadek z Alien vs Predator (Jaguar)</h2>
+<p>Okno startowe (<code>AvPJaguar</code>) uruchamia grę (<code>AvPGame</code>) jako osobny proces w tle
+(<code>SystemTags</code> z <code>SYS_Asynch</code>) i dopiero potem samo się zamyka. Oba programy ustawiały port:</p>
+<table class="seq">
+<tr><th>#</th><th>Okno startowe</th><th>Gra</th><th>Stan portu 1</th></tr>
+<tr><td>1</td><td>ustawia tryb pada (podgląd przycisków w zakładce Sterowanie)</td><td></td><td>pad CD32</td></tr>
+<tr><td>2</td><td>przycisk Graj: uruchamia grę w tle</td><td>startuje</td><td>pad CD32</td></tr>
+<tr><td>3</td><td></td><td>ustawia <code>SJA_TYPE_GAMECTLR</code> (zaraz po starcie, przed wczytaniem ROM-u)</td><td>pad CD32</td></tr>
+<tr><td>4</td><td>zamyka się: <code>SJA_Reinitialize</code></td><td>działa dalej</td><td class="bad">automatyczne rozpoznanie</td></tr>
+<tr><td>5</td><td></td><td><code>ReadJoyPort</code> – zwraca joystick</td><td class="bad">joystick: tylko czerwony i niebieski</td></tr>
+</table>
+<p>Gdy okno zamknęło się <b>przed</b> krokiem 3, wszystko działało; gdy <b>po</b> – pad działał jak joystick.
+Dlatego błąd był „czasem”. Ten sam wyścig zachodzi, gdy poprzednia instancja gry kończy się (przy wyjściu oddaje port),
+a następna już wystartowała.</p>
+
+<h2>5. Zasady dla portów</h2>
+<ol>
+<li><b>Gra sama ustawia typ portu</b> przy starcie (<code>SJA_TYPE_GAMECTLR</code>, gdy gracz wybrał pad CD32;
+<code>SJA_TYPE_JOYSTK</code> dla joysticka). Nie polegać na automatycznym rozpoznaniu.</li>
+<li><b>Gra pilnuje typu w trakcie działania:</b> gdy wybrany jest pad CD32, a <code>ReadJoyPort</code> zwraca inny typ,
+ustawia tryb pada ponownie – najwyżej raz na sekundę (żeby nie walczyć bez końca z innym programem) i liczy to w logu.</li>
+<li><b>Okno startowe nie oddaje portu po uruchomieniu gry.</b> Port należy wtedy do gry.</li>
+<li><b>Gra przy wyjściu oddaje port</b> (<code>SJA_Reinitialize</code>), żeby Workbench i inne programy widziały go jak przed startem.</li>
+<li><code>ReadJoyPort</code> raz na klatkę (na prawdziwym sprzęcie jest wolne: CIA, POTGO).</li>
+</ol>
+
+<h3>Wzór kodu – gra</h3>
+<pre>/* przy starcie */
+if ((LowLevelBase = OpenLibrary("lowlevel.library", 40)))
+    SetJoyPortAttrs(1, SJA_Type, cd32 ? SJA_TYPE_GAMECTLR : SJA_TYPE_JOYSTK, TAG_DONE);
+
+/* raz na klatkę */
+ULONG st = ReadJoyPort(1);
+if (cd32 &amp;&amp; (st &amp; JP_TYPE_MASK) != JP_TYPE_GAMECTLR &amp;&amp; frame - pad_reset_frame &gt;= 50) {
+    pad_reset_frame = frame; pad_resets++;           /* do logu przy wyjściu */
+    SetJoyPortAttrs(1, SJA_Type, SJA_TYPE_GAMECTLR, TAG_DONE);
+}
+
+/* przy wyjściu (funkcja sprzątająca, także po Ctrl-C) */
+if (LowLevelBase) {
+    SetJoyPortAttrs(1, SJA_Reinitialize, TRUE, TAG_DONE);
+    CloseLibrary(LowLevelBase);
+}</pre>
+
+<h3>Wzór kodu – okno startowe</h3>
+<pre>if (run_game() == 1) game_started = 1;   /* gra ruszyła w tle */
+...
+if (LowLevelBase) {
+    if (!game_started)                      /* port należy teraz do gry */
+        SetJoyPortAttrs(1, SJA_Reinitialize, TRUE, TAG_DONE);
+    CloseLibrary(LowLevelBase);
+}</pre>
+
+<h2>6. Jak sprawdzić na Amidze</h2>
+<ol>
+<li>Uruchomić grę z wybranym padem CD32 (AvP: <code>PAD=CD32</code>).</li>
+<li>W trakcie gry otworzyć i zamknąć program, który oddaje port przy wyjściu (np. starą wersję okna startowego).</li>
+<li>Sprawdzić, że zielony, żółty i górne przyciski dalej działają.</li>
+<li>W logu gry po wyjściu: AvP pisze <code>[exit] CD32 pad: port set to a game controller again N times</code>.</li>
+</ol>
+<div class="ok"><b>Wynik (Amiga 1: A1200 + Warp 1260 Extreme, 17.12.2026).</b> Gra z <code>PAD=CD32</code>, stare okno
+startowe otwarte i zamknięte w trakcie: log „port set to a game controller again 1 times”, pad działał dalej.
+Dwa starty z nowego okna startowego: tryb pada od początku, bez ponownego ustawiania.</div>
+
+<h2>7. Stan w portach</h2>
+<table>
+<tr><th>Port</th><th>Stan</th></tr>
+<tr><td>Alien vs Predator (Jaguar)</td><td>obie poprawki zrobione i sprawdzone na Amidze 1; czekają na wydanie (po 0.13)</td></tr>
+<tr><td>Crusader (ScummVM)</td><td>ten sam błąd; poprawki naniesione według wzoru (okno startowe, <code>amigaos3-pad.cpp</code>: ustawienie typu przy starcie, pilnowanie, oddanie przy wyjściu); jeszcze nie zbudowane ani nie sprawdzone. Wcześniej gra w ogóle nie ustawiała typu portu.</td></tr>
+<tr><td>Inne porty z oknem startowym uruchamiającym grę w tle (np. Gunstar Heroes, Heart of Darkness)</td><td>do przejrzenia pod kątem tych samych zasad</td></tr>
+</table>
+
+</body></html>

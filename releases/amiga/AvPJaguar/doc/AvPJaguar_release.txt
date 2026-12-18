@@ -5,6 +5,11 @@ Zglaszanie bledow: F10 (albo Help) w grze otwiera okno zgloszenia, ktore wysyla 
 numer wydania, opis Amigi, ustawienia, obraz z ekranu i stan gry. Bez sieci: pliki
 z user/bugNNN w szufladzie gry i plik RAM:AvPJaguar.log e-mailem.
 
+0.14 (18.12.2026)
+-----------------
+- Pad CD32 dziala ze wszystkimi przyciskami takze po uruchomieniu gry z okna ustawien;
+  gdy inny program przelaczy port na joystick, gra w ciagu sekundy wraca do pada CD32.
+
 0.13 (17.12.2026)
 -----------------
 - Historia wydan w pliku doc/AvPJaguar_release.txt (_en, _de); WARP HUB pokazuje ja

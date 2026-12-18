@@ -227,6 +227,7 @@ static struct Screen *scr;
 static APTR vi;
 static struct Gadget *glist, *g_dev, *g_fk[NA], *g_ck[NA], *g_fp[NA], *g_cp[NA];
 static struct Window *win;
+static int game_started;                        /* gra uruchomiona: port joysticka zostaje jej */
 static int wait_a = -1, wait_pad = 0;               /* pole czekające na klawisz / przycisk */
 static ULONG pad_prev = 0;
 static char fbk[NA][24], fbp[NA][40];
@@ -754,7 +755,7 @@ int main(void)
     if (!open_window()) goto out;
     int done = 0;
     /* przełącznik testowy: ENV:AvPAutoPlay = od razu „Graj” (bez zapisu ustawień); po teście UnSetEnv AvPAutoPlay */
-    { char ap[8]; if (GetVar((STRPTR)"AvPAutoPlay", (STRPTR)ap, sizeof ap, GVF_GLOBAL_ONLY) > 0 && run_game() == 1) done = 1; }
+    { char ap[8]; if (GetVar((STRPTR)"AvPAutoPlay", (STRPTR)ap, sizeof ap, GVF_GLOBAL_ONLY) > 0 && run_game() == 1) done = game_started = 1; }
     while (!done) {
         ULONG got = Wait((1UL << win->UserPort->mp_SigBit) | SIGBREAKF_CTRL_C);
         if (got & SIGBREAKF_CTRL_C) break;
@@ -849,6 +850,7 @@ int main(void)
                     prefs_save();
                     wait_a = -1; wait_pad = 0;
                     int ok = run_game();
+                    if (ok == 1) game_started = 1;
                     if (ok != 1) {                        /* 0 nie ruszyła, 2 brak ROM-u */
                         char msg[160];
                         snprintf(msg, sizeof msg, T[T_NOGAME], game_name());
@@ -869,8 +871,11 @@ int main(void)
     }
 out:
     close_window();
-    if (LowLevelBase) {                            /* port z powrotem do systemu */
-        SetJoyPortAttrs(1, SJA_Reinitialize, TRUE, TAG_DONE);
+    if (LowLevelBase) {
+        /* port z powrotem do systemu - ale nie, gdy gra już ruszyła: gra (proces obok) właśnie ustawia port na pad
+         * CD32, a Reinitialize zamykającego się okna to cofało i gra czytała pad jak joystick (czasem, zależnie od
+         * chwili; użytkownik 17.12.2026). Gra oddaje port sama przy wyjściu. */
+        if (!game_started) SetJoyPortAttrs(1, SJA_Reinitialize, TRUE, TAG_DONE);
         CloseLibrary(LowLevelBase);
     }
     if (LayersBase) CloseLibrary(LayersBase);
